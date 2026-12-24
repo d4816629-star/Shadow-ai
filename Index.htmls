@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHADOW AI</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #101827;
+  color: white;
+  text-align: center;
+}
+header {
+  padding: 25px;
+  background: #080d18;
+  color: #00e5ff;
+  font-size: 28px;
+  font-weight: bold;
+}
+.container {
+  padding: 25px;
+}
+#chat {
+  background: #1c293b;
+  padding: 20px;
+  height: 300px;
+  overflow-y: auto;
+  border-radius: 12px;
+  text-align: left;
+}
+input {
+  width: 65%;
+  padding: 14px;
+  border-radius: 8px;
+  border: none;
+}
+button {
+  padding: 14px;
+  background: #00c8e5;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<header>⚡ SHADOW AI</header>
+
+<div class="container">
+<h2>My Personal AI Assistant</h2>
+<div id="chat">
+<p>SHADOW: Hello! How can I help you?</p>
+</div>
+<br>
+<input id="message" placeholder="Ask Shadow anything...">
+<button onclick="sendMessage()">Send</button>
+</div>
+
+<script>
+function sendMessage() {
+  let input = document.getElementById("message");
+  let chat = document.getElementById("chat");
+  let msg = input.value.trim();
+
+  if (!msg) return;
+
+  chat.innerHTML += "<p>You: " + escapeHTML(msg) + "</p>";
+  chat.innerHTML += "<p>SHADOW: Hello! I received your message.</p>";
+
+  input.value = "";
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function escapeHTML(text) {
+  return text.replace(/[&<>"']/g, function(c) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[c];
+  });
+}
+</script>
+
+</body>
+</html>
