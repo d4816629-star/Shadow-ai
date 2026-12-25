@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,87 +6,131 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SHADOW AI</title>
 <style>
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #101827;
-  color: white;
-  text-align: center;
+*{box-sizing:border-box}
+body{
+ margin:0;background:#050914;color:white;
+ font-family:Arial,sans-serif;
 }
-header {
-  padding: 25px;
-  background: #080d18;
-  color: #00e5ff;
-  font-size: 28px;
-  font-weight: bold;
+header{
+ text-align:center;padding:25px;
+ background:#0b1830;border-bottom:1px solid #164b85;
 }
-.container {
-  padding: 25px;
+h1{color:#38aaff;letter-spacing:4px}
+header p{color:#9bb9d9}
+main{max-width:600px;margin:25px auto;padding:15px}
+#chat{
+ height:55vh;overflow-y:auto;
+ background:#0b1425;border:1px solid #173b64;
+ border-radius:15px;padding:15px;
 }
-#chat {
-  background: #1c293b;
-  padding: 20px;
-  height: 300px;
-  overflow-y: auto;
-  border-radius: 12px;
-  text-align: left;
+.msg{padding:12px;margin:10px 0;border-radius:12px;line-height:1.5}
+.user{background:#123d68;text-align:right}
+.bot{background:#172238}
+.controls{display:flex;gap:8px;margin-top:15px}
+input{
+ flex:1;min-width:0;padding:14px;
+ border-radius:10px;border:1px solid #24558a;
+ background:#101d31;color:white;font-size:16px;
 }
-input {
-  width: 65%;
-  padding: 14px;
-  border-radius: 8px;
-  border: none;
+button{
+ padding:12px;border:0;border-radius:10px;
+ background:#087ed1;color:white;font-weight:bold;
 }
-button {
-  padding: 14px;
-  background: #00c8e5;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-}
+#send{min-width:65px}
+#mic{margin-top:12px;width:100%;background:#174d83}
+#status{text-align:center;color:#71baff;margin-top:12px}
 </style>
 </head>
 <body>
+<header>
+<h1>SHADOW AI</h1>
+<p>Your Smart Voice Assistant</p>
+</header>
 
-<header>⚡ SHADOW AI</header>
-
-<div class="container">
-<h2>My Personal AI Assistant</h2>
+<main>
 <div id="chat">
-<p>SHADOW: Hello! How can I help you?</p>
+<div class="msg bot">
+Hello! I am SHADOW AI. How can I help you?
 </div>
-<br>
-<input id="message" placeholder="Ask Shadow anything...">
-<button onclick="sendMessage()">Send</button>
 </div>
+
+<div class="controls">
+<input id="message" placeholder="Ask me anything...">
+<button id="send" onclick="sendMessage()">Send</button>
+</div>
+
+<button id="mic" onclick="startVoice()">🎙 START VOICE</button>
+<p id="status">System Ready</p>
+</main>
 
 <script>
-function sendMessage() {
-  let input = document.getElementById("message");
-  let chat = document.getElementById("chat");
-  let msg = input.value.trim();
+const chat=document.getElementById("chat");
+const input=document.getElementById("message");
+const statusText=document.getElementById("status");
 
-  if (!msg) return;
-
-  chat.innerHTML += "<p>You: " + escapeHTML(msg) + "</p>";
-  chat.innerHTML += "<p>SHADOW: Hello! I received your message.</p>";
-
-  input.value = "";
-  chat.scrollTop = chat.scrollHeight;
+function addMessage(text,type){
+ const div=document.createElement("div");
+ div.className="msg "+type;
+ div.textContent=text;
+ chat.appendChild(div);
+ chat.scrollTop=chat.scrollHeight;
 }
 
-function escapeHTML(text) {
-  return text.replace(/[&<>"']/g, function(c) {
-    return {
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    }[c];
-  });
+function speak(text){
+ if("speechSynthesis" in window){
+  speechSynthesis.cancel();
+  const speech=new SpeechSynthesisUtterance(text);
+  speech.lang="en-US";
+  speechSynthesis.speak(speech);
+ }
+}
+
+function sendMessage(){
+ const text=input.value.trim();
+ if(!text)return;
+
+ addMessage(text,"user");
+ input.value="";
+
+ const reply="I received your message! My AI connection is not configured yet. Please connect an AI service to enable intelligent answers.";
+
+ addMessage(reply,"bot");
+ speak(reply);
+}
+
+input.addEventListener("keydown",e=>{
+ if(e.key==="Enter")sendMessage();
+});
+
+function startVoice(){
+ const Recognition=window.SpeechRecognition ||
+ window.webkitSpeechRecognition;
+
+ if(!Recognition){
+  statusText.textContent="Voice recognition not supported in this browser.";
+  return;
+ }
+
+ const recognition=new Recognition();
+ recognition.lang="en-US";
+ recognition.onstart=()=>{
+  statusText.textContent="Listening...";
+ };
+ recognition.onresult=e=>{
+  input.value=e.results[0][0].transcript;
+  sendMessage();
+  statusText.textContent="Voice received";
+ };
+ recognition.onerror=()=>{
+  statusText.textContent="Microphone error. Try again.";
+ };
+ recognition.onend=()=>{
+  if(statusText.textContent==="Listening...")
+   statusText.textContent="System Ready";
+ };
+ recognition.start();
 }
 </script>
-
 </body>
 </html>
+
